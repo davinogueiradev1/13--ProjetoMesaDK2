@@ -17,12 +17,23 @@ const int PINO_LAMPADA = 3;
 const int PINO_LED_RGB = 48;
 const int QUANTIDADE_LEDS = 1;
 
+enum estadoMaquina
+{
+  DESLIGADA,
+  OPERANDO,
+  ALERTA,
+  FALHA
+};
+
+estadoMaquina estadoAtualMaquina = DESLIGADA;
+
 const char TOPICO_COMANDO[] = "senai134/gabrielBocchino/esp32/comando";
 
 void tratarMensagemRecebida(const char *topico, const String &mensagem); // Funcao de callback da aplicacao
 void configurarLedRGB();
 void tratarJsonComando(const String &mensagem);
 void alterarCorLedRGB(int vermelho, int verde, int azul);
+void alterarEstadoMaquina(estadoMaquina novoEstado);
 
 Adafruit_NeoPixel ledRGB(
     QUANTIDADE_LEDS,
@@ -39,6 +50,10 @@ void setup()
   configurarMQTT();
   registrarCallbackMensagem(tratarMensagemRecebida);
   conectarMQTT();
+  publicarMensagem(
+    "senai/esp32/status",
+    "TESTE"
+);
 }
 
 void loop()
@@ -151,5 +166,96 @@ void tratarJsonComando(const String &mensagem)
       bool estadoLampada = doc["lampada"].as<bool >();
       alterarEstadoLampada(estadoLampada);
     }
+  }
+
+  if(doc["estado"].is<String>()) 
+  { 
+  String estadoRecebido = doc["estado"].as<String>(); 
+  debugInfo(estadoRecebido);
+  if(estadoRecebido == "DESLIGADA")
+  { 
+  alterarEstadoMaquina(DESLIGADA); 
+  } 
+  else if(estadoRecebido == "OPERANDO") 
+  { 
+  alterarEstadoMaquina(OPERANDO); 
+  } 
+  else if(estadoRecebido == "ALERTA")
+  { 
+    alterarEstadoMaquina(ALERTA); 
+  } 
+  else if(estadoRecebido == "FALHA") 
+  { 
+    alterarEstadoMaquina(FALHA); 
+  } 
+  debugInfo(estadoRecebido); 
+}
+}
+
+void alterarEstadoMaquina(estadoMaquina novoEstado)
+{
+  estadoAtualMaquina = novoEstado;
+
+  debugInfo("entrou na funcao");
+
+  switch(novoEstado)
+  {
+    case DESLIGADA:
+
+      alterarEstadoLampada(false);
+
+      alterarCorLedRGB(0,0,255);
+
+      debugInfo("Estado atual: DESLIGADA");
+
+      publicarMensagem(
+        "senai/esp32/status",
+        "DESLIGADA"
+      );
+
+      break;
+
+    case OPERANDO:
+
+      alterarEstadoLampada(true);
+
+      alterarCorLedRGB(0,255,0);
+
+      debugInfo("Estado atual: OPERANDO");
+
+      publicarMensagem(
+        "senai/esp32/status",
+        "OPERANDO"
+      );
+
+      break;
+
+    case ALERTA:
+
+      alterarCorLedRGB(255,255,0);
+
+      debugInfo("Estado atual: ALERTA");
+
+      publicarMensagem(
+        "senai/esp32/status",
+        "ALERTA"
+      );
+
+      break;
+
+    case FALHA:
+
+      alterarEstadoLampada(false);
+
+      alterarCorLedRGB(255,0,0);
+
+      debugInfo("Estado atual: FALHA");
+
+      publicarMensagem(
+        "senai/esp32/status",
+        "FALHA"
+      );
+
+      break;
   }
 }

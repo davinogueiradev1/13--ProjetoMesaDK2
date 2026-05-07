@@ -213,7 +213,7 @@ void conectarMQTT()
 
 void garantirMQTTConectado()
 {
-    if(!wifiEstaConectado)
+    if(!wifiEstaConectado())
     {
         debugErro("MQTT não será reconectado porque o WiFi está desconectado.");
         return;
@@ -233,9 +233,11 @@ void loopMQTT()
 
 void publicarMensagem(const char* topico, const char* mensagem)
 {
+
     if(!mqttClient.connected())
     {
         debugErro("Não foi possível publicar. MQTT desconectado.");
+        return;
     }
 
     bool publicado = mqttClient.publish(topico, mensagem);
