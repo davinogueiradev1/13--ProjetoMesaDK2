@@ -6,10 +6,10 @@
 #include "MqttManager.h"
 #include "DebugManager.h"
 
-/*Autor: Davi Nogueira
-Programa: 12 - MQTT
+/*Autor: Grupo dk
+Programa: 13 - Projeto
 Descrição: MQTT fundamentos
-Data: 24/04/2026
+Data: 07/05/2026
 Versão:1.0
 */
 
@@ -17,7 +17,7 @@ const int PINO_LAMPADA = 3;
 const int PINO_LED_RGB = 48;
 const int QUANTIDADE_LEDS = 1;
 
-const char TOPICO_COMANDO[] = "senai134/davinogueira/esp32/comando";
+const char TOPICO_COMANDO[] = "senai134/gabrielBocchino/esp32/comando";
 
 void tratarMensagemRecebida(const char *topico, const String &mensagem); // Funcao de callback da aplicacao
 void configurarLedRGB();
@@ -27,7 +27,7 @@ void alterarCorLedRGB(int vermelho, int verde, int azul);
 Adafruit_NeoPixel ledRGB(
     QUANTIDADE_LEDS,
     PINO_LED_RGB,
-    NEO_GRB + NEO_KHZ800 // NAO EXPLICADO
+    NEO_GRB + NEO_KHZ800
 );
 
 void setup()
