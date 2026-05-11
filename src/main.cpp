@@ -6,6 +6,8 @@
 #include "MqttManager.h"
 #include "DebugManager.h"
 
+#include "LED.h"
+
 /*Autor: Grupo dk
 Programa: 13 - Projeto
 Descrição: MQTT fundamentos
@@ -13,7 +15,8 @@ Data: 07/05/2026
 Versão:1.0
 */
 
-const int PINO_LAMPADA = 3;
+Led lampada(37);
+
 const int PINO_LED_RGB = 48;
 const int QUANTIDADE_LEDS = 1;
 
@@ -43,7 +46,6 @@ Adafruit_NeoPixel ledRGB(
 
 void setup()
 {
-  pinMode(PINO_LAMPADA, OUTPUT);
   configurarDebug(); // Inicia Serial e manda uma mensagem
   configurarLedRGB();
   conectarWifi();
@@ -61,6 +63,8 @@ void loop()
   garantirWiFiConectado();
   garantirMQTTConectado();
   loopMQTT();
+
+  lampada.update();
 }
 
 void tratarMensagemRecebida(const char *topico, const String &mensagem)
@@ -101,11 +105,11 @@ void alterarEstadoLampada(bool estadoLampada)
 {
   if(estadoLampada)
   {
-  digitalWrite(PINO_LAMPADA, HIGH);
+  lampada.acender();
   }
   else
   {
-    digitalWrite(PINO_LAMPADA,LOW);
+  lampada.desligar();
   }
 }
 
@@ -196,66 +200,108 @@ void alterarEstadoMaquina(estadoMaquina novoEstado)
 {
   estadoAtualMaquina = novoEstado;
 
-  debugInfo("entrou na funcao");
+  debugInfo("Entrou na função alterarEstadoMaquina");
 
   switch(novoEstado)
   {
     case DESLIGADA:
-
+    {
       alterarEstadoLampada(false);
 
       alterarCorLedRGB(0,0,255);
 
       debugInfo("Estado atual: DESLIGADA");
 
+      JsonDocument doc;
+
+      doc["estado"] = "DESLIGADA";
+      doc["modo"] = "SUPERVISAO";
+
+      String mensagemJson;
+
+      serializeJson(doc, mensagemJson);
+
       publicarMensagem(
         "senai/esp32/status",
-        "DESLIGADA"
+        mensagemJson.c_str()
       );
 
       break;
+    }
 
     case OPERANDO:
-
+    {
       alterarEstadoLampada(true);
 
       alterarCorLedRGB(0,255,0);
 
       debugInfo("Estado atual: OPERANDO");
 
+      JsonDocument doc;
+
+      doc["estado"] = "OPERANDO";
+      doc["modo"] = "SUPERVISAO";
+
+      String mensagemJson;
+
+      serializeJson(doc, mensagemJson);
+
       publicarMensagem(
         "senai/esp32/status",
-        "OPERANDO"
+        mensagemJson.c_str()
       );
 
       break;
+    }
 
     case ALERTA:
-
+    {
       alterarCorLedRGB(255,255,0);
+
+      lampada.piscar(0.5);
 
       debugInfo("Estado atual: ALERTA");
 
+      JsonDocument doc;
+
+      doc["estado"] = "ALERTA";
+      doc["modo"] = "SUPERVISAO";
+
+      String mensagemJson;
+
+      serializeJson(doc, mensagemJson);
+
       publicarMensagem(
         "senai/esp32/status",
-        "ALERTA"
+        mensagemJson.c_str()
       );
 
       break;
+    }
 
     case FALHA:
-
+    {
       alterarEstadoLampada(false);
 
       alterarCorLedRGB(255,0,0);
 
       debugInfo("Estado atual: FALHA");
 
+      JsonDocument doc;
+
+      doc["estado"] = "FALHA";
+      doc["modo"] = "SUPERVISAO";
+
+      String mensagemJson;
+
+      serializeJson(doc, mensagemJson);
+
       publicarMensagem(
         "senai/esp32/status",
-        "FALHA"
+        mensagemJson.c_str()
       );
 
       break;
+    }
   }
 }

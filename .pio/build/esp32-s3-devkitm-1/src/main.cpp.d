@@ -183,4 +183,5 @@
  .pio/libdeps/esp32-s3-devkitm-1/ArduinoJson/src/ArduinoJson.hpp \
  .pio/libdeps/esp32-s3-devkitm-1/ArduinoJson/src/ArduinoJson/Configuration.hpp \
  .pio/libdeps/esp32-s3-devkitm-1/Adafruit\ NeoPixel/Adafruit_NeoPixel.h \
- include/WiFiManager.h include/MqttManager.h include/DebugManager.h
+ include/WiFiManager.h include/MqttManager.h include/DebugManager.h \
+ .pio/libdeps/esp32-s3-devkitm-1/Biblioteca_LED/src/LED.h
